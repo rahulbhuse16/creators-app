@@ -187,7 +187,7 @@ export function Calls({
                       <Video size={14} /> Join now
                     </button>
                   ) : (
-                    <button className="text-xs" onClick={() => open('clock')}>
+                    <button className="font-geist font-medium text-xs leading-none tracking-normal text-[#2E9260]  bg-[#EAFAF0] p-2 rounded-full" onClick={() => open('clock')}>
                       <Clock3 size={14} /> Starts in 2h 15m
                     </button>
                   )}
