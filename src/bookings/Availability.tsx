@@ -1,3 +1,4 @@
+import { Dropdown } from '../shared/Dropdown'
 import { useToast } from '../shared/Toast'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, CalendarDays, Globe, Link2, Tag, X } from 'lucide-react'
@@ -74,25 +75,21 @@ export function Availability({ creator, initial, save, first, back, leave, calls
           <p className="subtitle">Set when people can book you, and what your calls cost.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <label className="secondary gap-2">
-            <Globe size={15} />
-            <select
-              aria-label="Time zone"
-              value={draft.zone}
-              onChange={(e) => patch({ zone: e.target.value })}
-            >
-              {[
-                defaults.zone,
-                'America/New_York',
-                'Europe/London',
-                'Asia/Dubai',
-                'Asia/Singapore',
-                'UTC',
-              ].map((z) => (
-                <option key={z}>{z}</option>
-              ))}
-            </select>
-          </label>
+          <Dropdown
+            label="Time zone"
+            icon={<Globe size={15} aria-hidden="true" />}
+            value={draft.zone}
+            options={[
+              defaults.zone,
+              'America/New_York',
+              'Europe/London',
+              'Asia/Dubai',
+              'Asia/Singapore',
+              'UTC',
+            ]}
+            format={(zone) => zone}
+            onChange={(zone) => patch({ zone })}
+          />
           <button
             className="primary"
             disabled={saving || (!dirty && !first) || !valid}
@@ -156,25 +153,22 @@ export function Availability({ creator, initial, save, first, back, leave, calls
                 Recommended settings — most creators keep these.
               </p>
               {rules.map(({ label, values, unit }, i) => (
-                <label
-                  className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium"
+                <div
                   key={label}
+                  className="flex flex-wrap items-center justify-between gap-2 text-[13px]"
                 >
-                  {label}
-                  <select
-                    className="rounded-lg bg-stone p-2"
+                  <span className="font-medium">{label}</span>
+                  <Dropdown
+                    label={label}
+                    align="right"
+                    options={values}
                     value={draft.rules[i]}
-                    onChange={(e) =>
-                      patch({ rules: draft.rules.map((v, j) => (i === j ? +e.target.value : v)) })
+                    format={(v) => v + ' ' + (unit === 'hours' && v === 1 ? 'hour' : unit)}
+                    onChange={(next) =>
+                      patch({ rules: draft.rules.map((v, j) => (i === j ? next : v)) })
                     }
-                  >
-                    {values.map((v) => (
-                      <option key={v} value={v}>
-                        {v} {unit}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                  />
+                </div>
               ))}
               <button
                 className="text-xs font-medium"
