@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, Plus, Shield, X } from 'lucide-react'
-import { days, time, hoursText, type Slot } from './model'
+import { days, hoursText, type Slot } from './model'
+import { TimeDropdown } from './TimeDropdown'
 type Edit = Slot & { day: number; index: number }
 export function Week({ hours, change }: { hours: Slot[][]; change: (next: Slot[][]) => void }) {
   const [edit, setEdit] = useState<Edit | null>(null)
@@ -28,30 +29,23 @@ export function Week({ hours, change }: { hours: Slot[][]; change: (next: Slot[]
     const { day, index, start, end } = value
     const valid = available(day, index, start, end)
     return (
-      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-stone p-1">
-        {(['start', 'end'] as const).map((k) => (
-          <select
-            key={k}
-            aria-label={k + ' time'}
-            className="rounded-md border bg-white p-1.5 text-xs"
-            value={value[k]}
-            onChange={(e) => setEdit({ ...value, [k]: +e.target.value })}
-          >
-            {Array.from({ length: 48 }, (_, i) => (i + (k === 'end' ? 1 : 0)) / 2).map((t) => (
-              <option
-                key={t}
-                value={t}
-                disabled={
-                  k === 'end'
-                    ? !available(day, index, start, t)
-                    : !available(day, index, t, t + 0.5)
-                }
-              >
-                {time(t)}
-              </option>
-            ))}
-          </select>
-        ))}
+      <div className="flex flex-wrap items-center gap-1.5 rounded-[10px] bg-stone p-1.5">
+        <TimeDropdown
+          field="start"
+          value={start}
+          disabled={(t) =>
+            !available(day, index, t, t + 0.5) ||
+            (t !== start && hours[day].some((slot, i) => i !== index && slot.end === t))
+          }
+          onChange={(t) => setEdit({ ...value, start: t })}
+        />
+        <span className="text-xs text-muted">–</span>
+        <TimeDropdown
+          field="end"
+          value={end}
+          disabled={(t) => !available(day, index, start, t)}
+          onChange={(t) => setEdit({ ...value, end: t })}
+        />
         <button
           aria-label="Apply hours"
           disabled={!valid}
@@ -67,7 +61,11 @@ export function Week({ hours, change }: { hours: Slot[][]; change: (next: Slot[]
         >
           <Check size={15} />
         </button>
-        <button aria-label="Cancel editing" onClick={() => setEdit(null)}>
+        <button
+          className="grid size-7 place-items-center rounded-lg border border-[#dfdeda] text-muted"
+          aria-label="Cancel editing"
+          onClick={() => setEdit(null)}
+        >
           <X size={16} />
         </button>
         {index < hours[day].length && (
