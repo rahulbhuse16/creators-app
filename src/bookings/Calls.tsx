@@ -1,6 +1,7 @@
+import { useToast } from '../shared/Toast'
 import { Metrics } from './Metrics'
 import { Room } from './Room'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   ArrowUpRight,
   CalendarDays,
@@ -30,8 +31,8 @@ export function Calls({
   const [panel, setPanel] = useState<Panel | null>(null),
     [selected, select] = useState(''),
     [menu, setMenu] = useState(''),
-    [stage, setStage] = useState(0),
-    [toast, setToast] = useState('')
+    [stage, setStage] = useState(0)
+  const notify = useToast()
   const requests = calls.filter((c) => c.status === 'request')
   const upcoming = calls
     .filter((c) => c.status === 'upcoming')
@@ -55,21 +56,24 @@ export function Calls({
           : c,
       ),
     )
-    setToast(
-      status === 'upcoming'
-        ? call.name + ' added to Upcoming'
-        : status === 'completed'
-          ? 'Call ended'
-          : call.name + ' · ' + price(call) + ' refunded',
-    )
+    if (status === 'declined') {
+      notify({
+        message: 'Request declined · ' + call.name.split(' ')[0] + ' is refunded ' + price(call),
+        undo: () => setCalls(calls),
+      })
+    } else {
+      notify({
+        message:
+          status === 'upcoming'
+            ? call.name + ' added to Upcoming'
+            : status === 'completed'
+              ? 'Call ended'
+              : call.name + ' · ' + price(call) + ' refunded',
+      })
+    }
     if (call === next || status === 'upcoming') setStage(0)
     close()
   }
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(''), 3000)
-    return () => clearTimeout(t)
-  }, [toast])
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -187,7 +191,10 @@ export function Calls({
                       <Video size={14} /> Join now
                     </button>
                   ) : (
-                    <button className="font-geist font-medium text-xs leading-none tracking-normal text-[#2E9260]  bg-[#EAFAF0] p-2 rounded-full" onClick={() => open('clock')}>
+                    <button
+                      className="font-geist font-medium text-xs leading-none tracking-normal text-[#2E9260]  bg-[#EAFAF0] p-2 rounded-full"
+                      onClick={() => open('clock')}
+                    >
                       <Clock3 size={14} /> Starts in 2h 15m
                     </button>
                   )}
@@ -281,11 +288,6 @@ export function Calls({
           </button>
         </div>
       </div>
-      {toast && (
-        <p role="status" className="toast">
-          {toast}
-        </p>
-      )}
       {panel === 'details' && current && (
         <Details
           call={current}

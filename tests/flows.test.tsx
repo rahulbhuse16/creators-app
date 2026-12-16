@@ -1,3 +1,4 @@
+import { ToastProvider } from '../src/shared/Toast'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -66,15 +67,17 @@ it('copies hours, guards changes, and saves a date range without removing calls'
   const user = userEvent.setup(),
     save = vi.fn()
   render(
-    <Availability
-      creator={demo}
-      initial={defaults}
-      first={false}
-      leave={0}
-      calls={initialCalls}
-      back={vi.fn()}
-      save={save}
-    />,
+    <ToastProvider>
+      <Availability
+        creator={demo}
+        initial={defaults}
+        first={false}
+        leave={0}
+        calls={initialCalls}
+        back={vi.fn()}
+        save={save}
+      />
+    </ToastProvider>,
   )
   await user.click(firstButton('Copy'))
   await user.click(button('Copy to 4 days'))
@@ -88,7 +91,7 @@ it('copies hours, guards changes, and saves a date range without removing calls'
     within(screen.getByRole('dialog')).getByRole('button', { name: 'Add unavailable days' }),
   )
   await user.click(button('Save availability'))
-  await screen.findByText('Changes saved')
+  await screen.findByText('Availability saved · Your booked calls stay as they are')
   const settings = save.mock.calls[0][0]
   expect(settings.blocks).toHaveLength(2)
   expect(settings.hours[1]).toEqual(defaults.hours[0])
@@ -96,7 +99,11 @@ it('copies hours, guards changes, and saves a date range without removing calls'
 })
 function Dashboard() {
   const [calls, set] = useState(initialCalls)
-  return <Calls calls={calls} setCalls={set} manage={() => {}} />
+  return (
+    <ToastProvider>
+      <Calls calls={calls} setCalls={set} manage={() => {}} />
+    </ToastProvider>
+  )
 }
 it('moves accepted and declined requests to the correct lists', async () => {
   const user = userEvent.setup()
@@ -117,4 +124,16 @@ it('opens the demo join window and ends the selected call', async () => {
   await user.click(firstButton('Join now'))
   await user.click(button('End call'))
   expect(screen.queryByText('Kabir Singh')).toBeNull()
+})
+
+it('restores a declined request from the refund toast', async () => {
+  const user = userEvent.setup()
+  render(<Dashboard />)
+  await user.click(firstButton('Decline'))
+  await user.click(button('Decline request'))
+  const toast = within(screen.getByRole('status'))
+  expect(toast.getByText('Request declined · Priya is refunded ₹1,500')).toBeTruthy()
+  await user.click(toast.getByRole('button', { name: 'Undo' }))
+  expect(screen.queryByRole('status')).toBeNull()
+  expect(screen.getAllByRole('button', { name: 'Accept' })).toHaveLength(2)
 })

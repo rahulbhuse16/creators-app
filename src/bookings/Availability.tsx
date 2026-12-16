@@ -1,3 +1,4 @@
+import { useToast } from '../shared/Toast'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, CalendarDays, Globe, Link2, Tag, X } from 'lucide-react'
 import type { Creator } from '../shared/store'
@@ -26,8 +27,8 @@ export function Availability({ creator, initial, save, first, back, leave, calls
     [pending, setPending] = useState<Tab | 'back' | null>(null)
   const [calendar, setCalendar] = useState(false),
     [preview, setPreview] = useState(false),
-    [saving, setSaving] = useState(false),
-    [toast, setToast] = useState('')
+    [saving, setSaving] = useState(false)
+  const notify = useToast()
   const last = useRef(leave)
   const dirty = JSON.stringify(initial) !== JSON.stringify(draft)
   const link = 'creator.link/' + creator.username
@@ -45,11 +46,6 @@ export function Availability({ creator, initial, save, first, back, leave, calls
     }
   }, [leave])
   useEffect(() => {
-    if (!toast) return
-    const id = setTimeout(() => setToast(''), 2500)
-    return () => clearTimeout(id)
-  }, [toast])
-  useEffect(() => {
     function warn(e: BeforeUnloadEvent) {
       e.preventDefault()
     }
@@ -62,7 +58,7 @@ export function Availability({ creator, initial, save, first, back, leave, calls
     await new Promise((resolve) => setTimeout(resolve, 450))
     save(draft, to === 'back' || (!to && first))
     setSaving(false)
-    setToast('Changes saved')
+    notify({ message: tab + ' saved · Your booked calls stay as they are', duration: 2500 })
     if (to && to !== 'back') setTab(to)
   }
   const patch = (part: Partial<Settings>) => setDraft({ ...draft, ...part })
@@ -228,7 +224,7 @@ export function Availability({ creator, initial, save, first, back, leave, calls
           )}
         </section>
       )}
-      <div className="fixed right-3 bottom-4 left-3 flex items-center gap-3 rounded-full border bg-white p-2 pl-5 shadow-lg sm:right-10 sm:left-auto">
+      <div className="booking-link fixed right-3 bottom-4 left-3 flex items-center gap-3 rounded-full border bg-white p-2 pl-5 shadow-lg sm:right-10 sm:left-auto">
         <Link2 size={16} />
         <span className="min-w-0 flex-1 truncate text-xs">
           <span className="block text-muted">Your booking page</span>
@@ -239,9 +235,9 @@ export function Availability({ creator, initial, save, first, back, leave, calls
           onClick={async () => {
             try {
               await navigator.clipboard.writeText('https://' + link)
-              setToast('Demo link copied')
+              notify({ message: 'Demo link copied', duration: 2500 })
             } catch {
-              setToast(link)
+              notify({ message: link, duration: 2500 })
             }
           }}
         >
@@ -252,11 +248,6 @@ export function Availability({ creator, initial, save, first, back, leave, calls
           Open
         </button>
       </div>
-      {toast && (
-        <p role="status" className="toast">
-          {toast}
-        </p>
-      )}
       {calendar && (
         <Calendar
           blocks={draft.blocks}

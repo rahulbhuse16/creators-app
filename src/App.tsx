@@ -3,6 +3,7 @@ import { demo, useStored, type Creator } from './shared/store'
 import { Login } from './auth/Login'
 import { Workspace } from './bookings/Workspace'
 import { Website } from './auth/Website'
+import { ToastProvider } from './shared/Toast'
 export default function App() {
   const [accounts, save] = useStored<Creator[]>('creators.accounts', [demo])
   const [session, setSession] = useState(() => sessionStorage.getItem('creator'))
@@ -29,14 +30,16 @@ export default function App() {
       />
     )
   return (
-    <Workspace
-      key={active.id}
-      creator={active}
-      customize={() => setPreview(true)}
-      logout={() => {
-        sessionStorage.removeItem('creator')
-        setSession(null)
-      }}
-    />
+    <ToastProvider>
+      <Workspace
+        key={active.id}
+        creator={active}
+        customize={() => setPreview(true)}
+        logout={() => {
+          sessionStorage.removeItem('creator')
+          setSession(null)
+        }}
+      />
+    </ToastProvider>
   )
 }

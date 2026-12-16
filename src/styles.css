@@ -167,7 +167,19 @@
     @apply text-[11px] font-medium tracking-[.09em] uppercase;
   }
   .toast {
-    @apply fixed bottom-20 left-1/2 z-40 -translate-x-1/2 rounded-xl bg-ink px-6 py-3 text-center text-white shadow-lg;
+    @apply fixed left-1/2 z-40 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-xl px-4 py-3 text-[13px] leading-[17px] font-normal text-white;
+    letter-spacing: 0.17px;
+    bottom: calc(32px + env(safe-area-inset-bottom));
+    background: #2f8f65;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 18%), 0 2px 5px rgb(0 0 0 / 6%);
+  }
+  .toast:has(button) {
+    background: #189c60;
+  }
+  @media (max-width: 1180px) {
+    .workspace:has(.booking-link) + .toast {
+      bottom: calc(88px + env(safe-area-inset-bottom));
+    }
   }
 }
 @media (min-width: 1024px) {
