@@ -179,6 +179,12 @@ export function Calls({
                   </div>
                 </button>
                 <div className="ml-auto flex items-center gap-3">
+                  {c === next && stage === 2 && (
+                    <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-[#ffebea] px-2.5 text-xs font-medium text-[#f33838]">
+                      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                      Live
+                    </span>
+                  )}
                   {c !== next ? (
                     <button className="secondary py-2" onClick={() => open('details', c)}>
                       Details
